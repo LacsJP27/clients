@@ -1,3 +1,4 @@
+import { mock } from "jest-mock-extended";
 import { firstValueFrom, of } from "rxjs";
 
 import { InMemorySecureStorage, SecureStorage } from "@bitwarden/storage-core";
@@ -63,11 +64,13 @@ describe("UnsupportedSecureStorageCapability", () => {
 
 describe("DefaultSystemNotificationsCapability", () => {
   it("offers the service when the client supports notifications", async () => {
-    const service = { isSupported: () => true } as SystemNotificationsService;
+    const service = mock<SystemNotificationsService>();
+    service.status.mockReturnValue(CapabilityStatus.supported(service));
 
     const status = await firstValueFrom(new DefaultSystemNotificationsCapability(service).status$);
 
     expect(status).toEqual({ type: "supported", service });
+    expect(service.status).toHaveBeenCalledTimes(1);
   });
 
   it("reports not-supported for the unsupported implementation instead of exposing it", async () => {

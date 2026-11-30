@@ -10,10 +10,10 @@ describe("UnsupportedSystemNotificationsService", () => {
   });
 
   describe("status", () => {
-    it("returns not-supported with client-not-supported reason", () => {
+    it("returns not-supported with no-system-notifications reason", () => {
       expect(service.status()).toEqual({
         type: "not-supported",
-        reason: "client-not-supported",
+        reason: "no-system-notifications",
       });
     });
 

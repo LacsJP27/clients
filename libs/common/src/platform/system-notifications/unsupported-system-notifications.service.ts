@@ -1,17 +1,20 @@
 import { throwError } from "rxjs";
 
-import { SupportStatus } from "../misc/support-status";
+import { CapabilityStatus } from "../capabilities/platform-capability";
+import type { SupportStatus } from "../misc/support-status";
+
 import {
   SystemNotificationClearInfo,
   SystemNotificationCreateInfo,
   SystemNotificationsService,
+  SystemNotificationsStatusReason,
 } from "./system-notifications.service";
 
 export class UnsupportedSystemNotificationsService implements SystemNotificationsService {
   notificationClicked$ = throwError(() => new Error("Notification clicked is not supported."));
 
   status(): SupportStatus<SystemNotificationsService> {
-    return { type: "not-supported", reason: "client-not-supported" };
+    return CapabilityStatus.notSupported(SystemNotificationsStatusReason.NoSystemNotifications);
   }
 
   async create(createInfo: SystemNotificationCreateInfo): Promise<string> {

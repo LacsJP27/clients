@@ -91,12 +91,12 @@ describe("BrowserSystemNotificationService", () => {
       expect(status.type === "supported" && status.service).toBe(service);
     });
 
-    it("returns not-supported with client-not-supported reason when chrome.notifications is missing", () => {
+    it("returns not-supported with no-system-notifications reason when chrome.notifications is missing", () => {
       delete (global as any).chrome.notifications;
 
       expect(service.status()).toEqual({
         type: "not-supported",
-        reason: "client-not-supported",
+        reason: "no-system-notifications",
       });
     });
 
