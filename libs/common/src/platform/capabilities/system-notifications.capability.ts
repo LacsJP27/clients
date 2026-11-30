@@ -3,16 +3,9 @@ import { Observable, defer, of } from "rxjs";
 import { SupportStatus } from "../misc/support-status";
 import { SystemNotificationsService } from "../system-notifications/system-notifications.service";
 
-import { CapabilityStatus, PlatformCapability } from "./platform-capability";
+import { PlatformCapability } from "./platform-capability";
 
-/** Documented reasons a client reports for system notifications that are not ready to use. */
-export const SystemNotificationsStatusReason = Object.freeze({
-  /** The client cannot show operating-system notifications. */
-  NoSystemNotifications: "no-system-notifications",
-} as const);
-
-export type SystemNotificationsStatusReason =
-  (typeof SystemNotificationsStatusReason)[keyof typeof SystemNotificationsStatusReason];
+export { SystemNotificationsStatusReason } from "../system-notifications/system-notifications.service";
 
 /** The system notifications capability and its runtime token. */
 export abstract class SystemNotificationsCapability extends PlatformCapability<SystemNotificationsService> {}
@@ -27,12 +20,6 @@ export class DefaultSystemNotificationsCapability extends SystemNotificationsCap
 
   constructor(service: SystemNotificationsService) {
     super();
-    this.status$ = defer(() =>
-      of(
-        service.isSupported()
-          ? CapabilityStatus.supported(service)
-          : CapabilityStatus.notSupported(SystemNotificationsStatusReason.NoSystemNotifications),
-      ),
-    );
+    this.status$ = defer(() => of(service.status()));
   }
 }

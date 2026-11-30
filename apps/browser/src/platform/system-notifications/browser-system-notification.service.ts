@@ -2,12 +2,15 @@ import { map, merge, Observable } from "rxjs";
 
 import { DeviceType } from "@bitwarden/common/enums";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { CapabilityStatus } from "@bitwarden/common/platform/capabilities/platform-capability";
+import type { SupportStatus } from "@bitwarden/common/platform/misc/support-status";
 import {
   ButtonLocation,
   SystemNotificationClearInfo,
   SystemNotificationCreateInfo,
   SystemNotificationEvent,
   SystemNotificationsService,
+  SystemNotificationsStatusReason,
 } from "@bitwarden/common/platform/system-notifications/system-notifications.service";
 
 import { fromChromeEvent } from "../browser/from-chrome-event";
@@ -72,6 +75,14 @@ export class BrowserSystemNotificationService implements SystemNotificationsServ
   async clear(clearInfo: SystemNotificationClearInfo): Promise<undefined> {
     await chrome.notifications.clear(clearInfo.id);
     return undefined;
+  }
+
+  status(): SupportStatus<SystemNotificationsService> {
+    if (!this.isSupported()) {
+      return CapabilityStatus.notSupported(SystemNotificationsStatusReason.NoSystemNotifications);
+    }
+
+    return CapabilityStatus.supported(this);
   }
 
   isSupported(): boolean {

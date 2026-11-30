@@ -74,6 +74,10 @@ describe("ExtensionAuthRequestAnsweringService", () => {
       (key: string, p1?: any) => `${key}${p1 != null ? ":" + p1 : ""}`,
     );
     systemNotificationsService.create.mockResolvedValue("notif-id");
+    systemNotificationsService.status.mockReturnValue({
+      type: "supported",
+      service: systemNotificationsService,
+    });
 
     sut = new ExtensionAuthRequestAnsweringService(
       accountService,
@@ -113,6 +117,18 @@ describe("ExtensionAuthRequestAnsweringService", () => {
       // Assert
       expect(pendingAuthRequestsState.add).toHaveBeenCalledTimes(1);
       expect(pendingAuthRequestsState.add).toHaveBeenCalledWith(userId);
+    });
+
+    it("keeps the pending marker without creating an unsupported notification", async () => {
+      systemNotificationsService.status.mockReturnValue({
+        type: "not-supported",
+        reason: "no-system-notifications",
+      });
+
+      await sut.receivedPendingAuthRequest(userId, authRequestId);
+
+      expect(pendingAuthRequestsState.add).toHaveBeenCalledWith(userId);
+      expect(systemNotificationsService.create).not.toHaveBeenCalled();
     });
 
     describe("given the active user is the intended recipient of the auth request, unlocked, and not required to set/change their master password", () => {

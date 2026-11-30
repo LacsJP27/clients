@@ -69,7 +69,11 @@ export class ExtensionAuthRequestAnsweringService
         notificationId: authRequestId,
       });
     } else {
-      // Create a system notification
+      // Create a system notification when the client supports it.
+      const notificationStatus = this.systemNotificationsService.status();
+      if (notificationStatus.type !== "supported") {
+        return;
+      }
       const accounts = await firstValueFrom(this.accountService.accounts$);
       const accountInfo = accounts[authRequestUserId];
 
@@ -79,7 +83,7 @@ export class ExtensionAuthRequestAnsweringService
       }
 
       const emailForUser = accountInfo.email;
-      await this.systemNotificationsService.create({
+      await notificationStatus.service.create({
         id: `${AuthServerNotificationTags.AuthRequest}_${authRequestId}`, // the underscore is an important delimiter.
         title: this.i18nService.t("accountAccessRequested"),
         body: this.i18nService.t("confirmAccessAttempt", emailForUser),
