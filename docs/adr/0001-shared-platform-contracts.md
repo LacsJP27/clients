@@ -1,6 +1,6 @@
 # ADR-0001 — Shared Platform Contracts
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-10-02
 - **Deciders:** Platform, plus owners of each participating client
 - **Affects:** `libs/common`, `libs/storage-core`, `libs/platform`, `apps/browser`, `apps/desktop`;

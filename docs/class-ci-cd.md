@@ -2,7 +2,7 @@
 
 ## A. SYSTEM REVIEW
 
-This is the Bitwarden clients npm monorepo. The supplied Module 1 diagram describes the existing client/shared-library structure plus a **proposed E1 improvement**: shared platform capability interfaces, client-specific adapters, startup registration, and shared adapter contract tests. The red proposal is a design input, not proof those features have been implemented. Existing storage abstractions and platform implementations already provide some separation (for example CLI Lowdb storage and desktop Electron storage).
+This is the Bitwarden clients npm monorepo. The supplied Module 1 diagram describes the existing client/shared-library structure plus a **proposed E1 improvement**: shared platform capability interfaces, client-specific adapters, startup registration, and shared adapter contract tests. The red proposal was a design input when this pipeline was written, not proof those features had been implemented. It has since been implemented as ADR-0001; see [platform-contracts.md](./platform-contracts.md). Existing storage abstractions and platform implementations already provide some separation (for example CLI Lowdb storage and desktop Electron storage).
 
 | Component           | Existing technology                                                                | Build and eventual delivery                                                        |
 | ------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -142,6 +142,12 @@ AI generated the new workflow and this document, selected existing OSS scripts, 
 Corrections after initial generation: runner error propagation and bounded concurrency, local recursive state, then path quoting after observing TS5042, Docker build-stage compiler prerequisites after observing the node-gyp failure, a pinned server revision, the Request test mock after its ReferenceError, CLI temporary test data, and bounded minifier workers after Docker memory exhaustion (the latter did not fully resolve the VM limitation). Validation distinguished a tooling/network failure from a source defect. Any additional failures and limits are listed in the results below. These are AI changes, not changes attributed to students.
 
 The group still needs to review the diff, run this workflow on its GitHub fork, choose branch protection and avoid unnecessary duplicate workflows, choose a deployment destination, review the server commit pin, configure GitHub environment approvals and secrets, add real deployment/smoke tests, decide release OS/browser coverage, and implement/test the proposed E1 adapter contracts if they are part of the assignment. Record subsequent human edits and the actual Actions run URL here; none are fabricated.
+
+Update, 2026-11-30. Sections D to F record the state on 2026-09-28. Since then:
+
+- The E1 adapter contracts are implemented and tested (PRs #11 to #15, #10 and #19). See [platform-contracts.md](./platform-contracts.md).
+- The `deploy` placeholder job was removed from the workflow, and 14 workflow tests were added (PR #17). Deployment is out of scope; the pipeline deploys nothing.
+- The workflow last completed on 2026-10-03 (run 37143421196, success). No pull request since then has started it, and three runs started by hand (46238897965, 46238911264, 46351372870) are still queued with no jobs. The cause is not yet known, so merges since then rest on local test results.
 
 ## F. PRESENTATION NOTES
 
