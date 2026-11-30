@@ -18,7 +18,7 @@ local records by relative path to avoid ambiguity.
 
 | ADR                                         | Title                     | Status   |
 | ------------------------------------------- | ------------------------- | -------- |
-| [0001](./0001-shared-platform-contracts.md) | Shared Platform Contracts | Proposed |
+| [0001](./0001-shared-platform-contracts.md) | Shared Platform Contracts | Accepted |
 
 ## Conventions
 

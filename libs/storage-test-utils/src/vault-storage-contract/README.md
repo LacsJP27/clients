@@ -15,7 +15,7 @@ says: absent values, read-your-writes, isolation, notifications, typed errors, a
 The minimum is a factory that returns a **fresh, empty** instance. The suite calls it once per test.
 
 ```ts
-// apps/desktop/src/platform/main/storage/desktop-vault-storage.contract.spec.ts
+// apps/desktop/src/platform/services/desktop-vault-storage.contract.spec.ts
 import { runVaultStorageContract } from "@bitwarden/storage-test-utils";
 
 import { DesktopVaultStorage } from "./desktop-vault-storage";

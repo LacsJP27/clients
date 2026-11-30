@@ -40,8 +40,13 @@ A capability reports one of four states through `SupportStatus` (`supported`,
 from a `supported` status. See `PlatformCapability` in
 `libs/common/src/platform/capabilities/platform-capability.ts`.
 
-Autofill is not covered. Its existing abstraction is specific to the extension and exposes browser
-tab types; a neutral contract needs a design agreed with its owners first.
+Autofill has no contract yet. Its existing abstraction is specific to the extension and still
+exposes browser tab types in places; a neutral contract needs a design agreed with its owners
+first. One step is done: `FillTarget` (`libs/common/src/autofill/types/fill-target.ts`) is a
+platform-neutral type for the destination of page-detail collection and filling, and the
+extension's `collectPageDetailsFromTab$` and `AutoFillOptions.tab` accept it. It is a data type, not
+a contract, so it has no adapter, registration, or shared suite. See
+`apps/browser/src/autofill/chrome-dependencies.md`.
 
 ## Adapters and registration
 
@@ -69,7 +74,20 @@ migrated. The web vault gives it a `WebVaultStorage` over local storage, where t
 lived, rather than the session-backed registration.
 
 Other features still use the previous storage services, which the adapters wrap, so both paths
-read and write the same data in the same format. Nothing consumes the capabilities yet.
+read and write the same data in the same format.
+
+Two capabilities are consumed so far:
+
+- `TokenService` (`libs/common/src/auth/services/token.service.ts`) reads secure storage support
+  from `SecureStorageCapability`. It uses secure storage only on a `supported` status and falls back
+  to disk on the other three. Where tokens are stored did not change.
+- `SystemNotificationsService` has a `status()` method that returns a `SupportStatus`, and
+  `SystemNotificationsCapability` delegates to it. The extension's auth request handling
+  (`extension-auth-request-answering.service.ts`) checks that status before it creates a
+  notification.
+
+`supportSwitch` in `libs/common/src/platform/misc/support-status.ts` does not yet give
+`unavailable` its own handler; it sends every status other than `supported` to `notSupported`.
 
 ## Testing
 
