@@ -39,19 +39,33 @@ export type SupportStatus<T> = Supported<T> | NeedsConfiguration | Unavailable |
  * Projects each source value to one of the given projects defined in `selectors`.
  *
  * @param selectors.supported The function to run when the given item reports that it is supported
- * @param selectors.notSupported The function to run when the given item reports that it is not-supported,
- *   needs-configuration, or unavailable.
+ * @param selectors.notSupported The function to run when the given item reports that it is not-supported
+ *   or needs-configuration. It also receives unavailable statuses when `selectors.unavailable` is not given.
+ * @param selectors.unavailable Optional. The function to run when the given item reports that it is
+ *   unavailable, so a caller can treat a temporary condition differently from a permanent one.
  * @returns A function that returns an Observable that emits the result of one of the given projection functions.
  */
-export function supportSwitch<TService, TSupported, TNotSupported>(selectors: {
+export function supportSwitch<
+  TService,
+  TSupported,
+  TNotSupported,
+  TUnavailable = never,
+>(selectors: {
   supported: (service: TService, index: number) => ObservableInput<TSupported>;
   notSupported: (reason: string, index: number) => ObservableInput<TNotSupported>;
-}): OperatorFunction<SupportStatus<TService>, TSupported | TNotSupported> {
-  return switchMap((supportStatus, index) => {
-    if (supportStatus.type === "supported") {
-      return selectors.supported(supportStatus.service, index);
-    }
+  unavailable?: (reason: string, index: number) => ObservableInput<TUnavailable>;
+}): OperatorFunction<SupportStatus<TService>, TSupported | TNotSupported | TUnavailable> {
+  return switchMap(
+    (supportStatus, index): ObservableInput<TSupported | TNotSupported | TUnavailable> => {
+      if (supportStatus.type === "supported") {
+        return selectors.supported(supportStatus.service, index);
+      }
 
-    return selectors.notSupported(supportStatus.reason, index);
-  });
+      if (supportStatus.type === "unavailable" && selectors.unavailable != null) {
+        return selectors.unavailable(supportStatus.reason, index);
+      }
+
+      return selectors.notSupported(supportStatus.reason, index);
+    },
+  );
 }

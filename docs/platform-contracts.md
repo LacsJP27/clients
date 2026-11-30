@@ -86,8 +86,10 @@ Two capabilities are consumed so far:
   (`extension-auth-request-answering.service.ts`) checks that status before it creates a
   notification.
 
-`supportSwitch` in `libs/common/src/platform/misc/support-status.ts` does not yet give
-`unavailable` its own handler; it sends every status other than `supported` to `notSupported`.
+`supportSwitch` in `libs/common/src/platform/misc/support-status.ts` takes an optional
+`unavailable` selector, so a caller can treat a temporary condition differently from a permanent
+one. Without it, `unavailable` goes to `notSupported`, as `needs-configuration` always does. No
+production caller passes the selector yet.
 
 ## Testing
 
